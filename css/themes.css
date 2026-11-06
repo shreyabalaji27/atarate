@@ -1,0 +1,50 @@
+/* One shared-shape block per style + one colour block per style/mode. Edit values here. */
+[data-mode=light]{--ok:#1a7f4b;--warn:#9a5b00;--bad:#c0262d}
+[data-mode=dark]{--ok:#4cc38a;--warn:#f0b34a;--bad:#ff6b6b}
+[data-style]{--fs:14px;--r:6px;--bw:1px;--sh:none;--pad:20px;--gap:16px;--h1:1.8rem;--h1w:600;--ls:0;--hc:none;--bgi:none}
+
+/* 1 Swiss Modernist */
+[data-style=swiss]{--fb:"Helvetica Neue",Helvetica,Arial,sans-serif;--fh:var(--fb);--r:0;--h1:2.1rem;--h1w:700;--ls:-.02em}
+[data-style=swiss][data-mode=light]{--bg:#f3f3f0;--sf:#fff;--sb:#f3f3f0;--tx:#111;--mu:#66665f;--bd:#cfcfc8;--ac:#e30613;--ai:#fff}
+[data-style=swiss][data-mode=dark]{--bg:#0f0f0f;--sf:#181818;--sb:#0f0f0f;--tx:#f1f1ee;--mu:#9a9a94;--bd:#333;--ac:#ff4d3d;--ai:#111}
+[data-style=swiss] .kpi{border-width:3px 0 0;border-top-color:var(--tx);background:transparent;padding-inline:0}
+
+/* 2 Dark Cinematic */
+[data-style=cinematic]{--fb:Inter,"Segoe UI",system-ui,sans-serif;--fh:"Iowan Old Style",Georgia,serif;--r:10px;--h1:2.7rem;--h1w:300;--ls:-.02em;--sh:0 10px 30px #0004}
+[data-style=cinematic][data-mode=dark]{--bg:#0d0e13;--sf:#15171f;--sb:#101117;--tx:#e9eaf2;--mu:#9096ad;--bd:#262a38;--ac:#8f98ff;--ai:#0d0e13;--bgi:radial-gradient(900px 420px at 75% -10%,color-mix(in srgb,#8f98ff 16%,transparent),transparent)}
+[data-style=cinematic][data-mode=light]{--bg:#eceef7;--sf:#fff;--sb:#e4e7f3;--tx:#14162a;--mu:#5b6078;--bd:#d3d7e8;--ac:#4b53d6;--ai:#fff;--bgi:radial-gradient(900px 420px at 75% -10%,color-mix(in srgb,#4b53d6 12%,transparent),transparent);--sh:0 10px 30px #2a2f6a14}
+
+/* 3 Editorial Minimalism */
+[data-style=editorial]{--fb:"Helvetica Neue",Arial,sans-serif;--fh:Georgia,"Times New Roman",serif;--r:0;--h1:3.4rem;--h1w:400;--ls:-.035em;--pad:40px;--gap:22px}
+[data-style=editorial][data-mode=light]{--bg:#faf7f0;--sf:#fffdf8;--sb:#faf7f0;--tx:#1d1a16;--mu:#7a7366;--bd:#ddd5c4;--ac:#a3401f;--ai:#fff}
+[data-style=editorial][data-mode=dark]{--bg:#181613;--sf:#1f1c18;--sb:#181613;--tx:#efe8da;--mu:#a39a88;--bd:#3a352c;--ac:#e2a074;--ai:#181613}
+[data-style=editorial] h1{font-style:italic}
+[data-style=editorial] .card,[data-style=editorial] .kpi{border-width:1px 0 0;border-top-color:var(--tx);background:transparent;padding-inline:0}
+[data-style=editorial] .hd::before{content:"Atarate — Procurement";flex-basis:100%;font-size:.8em;letter-spacing:.14em;text-transform:uppercase;color:var(--ac)}
+[data-style=editorial] .page{padding-left:max(var(--pad),6%)}
+
+/* 4 Soft and Friendly */
+[data-style=soft]{--fb:ui-rounded,Nunito,"Segoe UI",system-ui,sans-serif;--fh:var(--fb);--r:16px;--h1:1.8rem;--h1w:700;--pad:24px;--gap:18px;--sh:0 6px 20px #3c50780f}
+[data-style=soft][data-mode=light]{--bg:#eef3fb;--sf:#fff;--sb:#e6edf9;--tx:#1e2a3d;--mu:#62708a;--bd:#dfe7f3;--ac:#4f86f7;--ai:#fff}
+[data-style=soft][data-mode=dark]{--bg:#151a26;--sf:#1e2535;--sb:#181e2c;--tx:#e8edf8;--mu:#9aa8c4;--bd:#2c364c;--ac:#7ea6ff;--ai:#101626;--sh:none}
+[data-style=soft] .btn,[data-style=soft] .tab,[data-style=soft] input[type=search],[data-style=soft] .bdg{border-radius:999px}
+[data-style=soft] .nv{border-radius:14px}
+
+/* 5 Restrained Neo-Brutalism */
+[data-style=brutal]{--fb:Arial,Helvetica,sans-serif;--fh:"Arial Black",Impact,sans-serif;--r:0;--bw:2px;--h1:2.2rem;--h1w:900;--hc:uppercase;--ls:-.01em;--shc:#000;--sh:4px 4px 0 var(--shc)}
+[data-style=brutal][data-mode=light]{--bg:#f6f1e1;--sf:#fff;--sb:#fff;--tx:#000;--mu:#444;--bd:#000;--ac:#ffd400;--ai:#000;--shc:#000}
+[data-style=brutal][data-mode=dark]{--bg:#111;--sf:#1c1c1c;--sb:#111;--tx:#fff;--mu:#bbb;--bd:#f2f2f2;--ac:#ffd400;--ai:#000;--shc:#ffd400}
+[data-style=brutal] .btn{box-shadow:3px 3px 0 var(--shc);font-weight:700}
+[data-style=brutal] .btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--shc)}
+[data-style=brutal] .btn:active{transform:none;box-shadow:none}
+[data-style=brutal] .nv.on{background:var(--ac);color:var(--ai);box-shadow:3px 3px 0 var(--shc)}
+[data-style=brutal] th{color:var(--tx);font-weight:900;text-transform:uppercase}
+
+/* 6 Industrial / Technical */
+[data-style=industrial]{--fb:ui-monospace,"SF Mono",Consolas,"Liberation Mono",monospace;--fh:var(--fb);--fs:12.5px;--r:2px;--h1:1.25rem;--h1w:600;--hc:uppercase;--ls:.05em;--pad:14px;--gap:10px}
+[data-style=industrial][data-mode=light]{--bg:#e6e9ea;--sf:#f6f7f7;--sb:#dde1e3;--tx:#14191c;--mu:#5d686e;--bd:#b4bcc0;--ac:#d9650a;--ai:#fff}
+[data-style=industrial][data-mode=dark]{--bg:#0e1214;--sf:#151b1e;--sb:#0b0f11;--tx:#d7dfe2;--mu:#7f8d93;--bd:#29343a;--ac:#ff9d3d;--ai:#0e1214}
+[data-style=industrial] .card,[data-style=industrial] .kpi{border-left:3px solid var(--ac)}
+[data-style=industrial] th,[data-style=industrial] .gl{text-transform:uppercase;letter-spacing:.08em;font-size:.78em}
+[data-style=industrial] .hd::before{content:"DOC ATR-001 / REV 03 / DEMO DATA";flex-basis:100%;font-size:.78em;color:var(--mu);letter-spacing:.08em}
+[data-style=industrial] td,[data-style=industrial] th{padding:5px 8px}
