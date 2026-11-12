@@ -99,3 +99,11 @@ The existing VS Code project takes precedence over this summary. This section is
 - Do not offer unsolicited feature ideas or extra changes.
 - If the user asks for a change, do the work rather than only describing how it could be done.
 - If you cannot safely proceed without risking existing functionality, stop and explain the specific concern.
+
+## 11. Current architecture (keep up to date)
+- Front end: `index.html`, `css/base.css`, `css/themes.css`, `js/data.js` (demo data, `window.D`), `js/app.js` (state `st`, hash router `PAGES`, `[data-act]` event delegation).
+- Backend (optional): `npm start` runs `server/server.js` (Node built-in `http` + `node:sqlite`, only dependency `nodemailer`). Data in `server/data/atarate.db` (git-ignored), seeded once from `js/data.js`.
+- `js/app.js` runs in two modes: **server mode** when `/api/state` answers (data from DB, writes via `sv()` → `PUT /api/data/:col`, sign-in required), and **offline mode** (file:// or static server, localStorage) which must keep working.
+- Writable collections and their fields/statuses are validated by `SCHEMA` in `server/server.js`; keep it in sync when adding fields to `js/data.js`.
+- Offer decisions go only through `POST /api/offers/:id/(award|reject|accept|decline)`; buyer vs seller rules live in `offerAction()`.
+- Email is dev mode (console) until SMTP values are set in `.env`. Never commit `.env` or the database.
