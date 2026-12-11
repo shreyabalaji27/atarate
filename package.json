@@ -5,7 +5,8 @@
   "description": "Atarate procurement prototype with a Node.js + SQLite backend",
   "main": "server/server.js",
   "scripts": {
-    "start": "node server/server.js"
+    "start": "node server/server.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=22.13"

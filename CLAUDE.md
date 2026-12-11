@@ -104,6 +104,7 @@ The existing VS Code project takes precedence over this summary. This section is
 - Front end: `index.html`, `css/base.css`, `css/themes.css`, `js/data.js` (demo data, `window.D`), `js/app.js` (state `st`, hash router `PAGES`, `[data-act]` event delegation).
 - Backend (optional): `npm start` runs `server/server.js` (Node built-in `http` + `node:sqlite`, only dependency `nodemailer`). Data in `server/data/atarate.db` (git-ignored), seeded once from `js/data.js`.
 - `js/app.js` runs in two modes: **server mode** when `/api/state` answers (data from DB, writes via `sv()` → `PUT /api/data/:col`, sign-in required), and **offline mode** (file:// or static server, localStorage) which must keep working.
+- Classification: `js/classify.js` (shared rules and subcategories), `js/route.js` (Route it and System overview screens), `server/classifications.js` (pipeline and `classification*` / `taxonomy_nodes` tables), `server/jev.js` (Jev adapter, `TYPESAFE_API_KEY`). See `docs/ARCHITECTURE.md`. Check with `npm test`.
 - Writable collections and their fields/statuses are validated by `SCHEMA` in `server/server.js`; keep it in sync when adding fields to `js/data.js`.
 - Offer decisions go only through `POST /api/offers/:id/(award|reject|accept|decline)`; buyer vs seller rules live in `offerAction()`.
 - Email is dev mode (console) until SMTP values are set in `.env`. Never commit `.env` or the database.

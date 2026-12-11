@@ -23,7 +23,16 @@ The database file is `server/data/atarate.db` (git-ignored). It is created and s
 - `server/server.js`: HTTP server, static files (only `index.html`, `css/`, `js/`), JSON API under `/api`, auth, validation, offer rules.
 - `server/db.js`: SQLite schema (`users`, `codes`, `sessions`, `records`, `audit`, `emails`) and first-run seed.
 - `server/mail.js`: SMTP via nodemailer, or dev-mode console output.
+- `server/classifications.js`: classification pipeline, its tables and the system-overview data.
+- `server/jev.js`: adapter for the Jev API.
 - Passwords: salted scrypt hashes. Codes: hashed, 10-minute expiry, 5 attempts. Session tokens: stored hashed. Auth endpoints are rate-limited; cross-site writes are refused.
+
+## Classification (Route it)
+Paste a requirement to get a category, subcategory, type, specifications, tags, missing-information questions and suggested suppliers. Signed-in results are saved, can be corrected or reprocessed, and keep their history. **System overview** shows the pipeline, the last request and response, and the database.
+
+**Turn on Jev:** create a key at https://console.typesafe.ai/keys, set `TYPESAFE_API_KEY=` in `.env` and restart. Submitted text is then sent to TypeSafe. Without a key, or if Jev fails, keyword rules answer and the result is labelled "Keyword rules, not AI".
+
+Design, data model and limits: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Tests: `npm test` (uses a temporary database and a local stand-in for Jev).
 
 ## Use
 - Style: dropdown in the top bar, or **Design gallery** (sidebar) to compare styles on Dashboard / Requirement / Quotes, open Full screen, and **Set as default**.
@@ -40,4 +49,4 @@ Prototype: demo data only, no real procurement logic, no password reset yet, sin
 
 ## Modules (Today, Board, Yours, Money, Market)
 Sidebar follows the Atarate structure: Today, Board; Yours (Raised by us, Quoted, Starred); Money (Approvals, Orders, Goods receipt, Invoices, Exceptions, Commitments, Programmes, Buying groups); Market (Supply, Suppliers, Route it, Chains, Classes); plus Your record, How it works, Settings, Design gallery.
-Shortcuts: `C` new requirement, `Ctrl/Cmd+K` focus search. "Route it" is a local keyword demo, not AI.
+Shortcuts: `C` new requirement, `Ctrl/Cmd+K` focus search. "Route it" classifies with Jev when configured, otherwise with keyword rules.

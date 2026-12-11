@@ -3,6 +3,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const ROOT = path.join(__dirname, '..');
 try { process.loadEnvFile(path.join(ROOT, '.env')); } catch (e) { /* no .env: defaults + dev-mode email */ }
 const store = require('./db'), mail = require('./mail');
+const cls = require('./classifications');
 const { q, all, get, put, replaceList, audit, tx, now, SHARED } = store;
 
 const PORT = +(process.env.PORT || 8000);
@@ -85,7 +86,7 @@ const companies = () => [...new Set([...all('suppliers').map(s => s.name), ...al
 
 // Fields and allowed statuses for collections the front end writes back. Field names match js/data.js.
 const SCHEMA = {
-  reqs: { id: /^REQ-\d{1,9}$/, f: { title: 's', dept: 's', budget: 'n', due: 'd', status: 's', by: 's?' }, st: ['status', ['Draft', 'Open', 'Quoting', 'Awarded', 'Closed']] },
+  reqs: { id: /^REQ-\d{1,9}$/, f: { title: 's', dept: 's', budget: 'n', due: 'd', status: 's', by: 's?', cls: 's?' }, st: ['status', ['Draft', 'Open', 'Quoting', 'Awarded', 'Closed']] },
   orders: { id: /^PO-\d{1,9}$/, f: { supplier: 's', item: 's', amount: 'n', eta: 's', status: 's' }, st: ['status', ['Processing', 'In transit', 'Delivered', 'Cancelled']] },
   appr: { id: /^AP-\d{1,9}$/, f: { item: 's', amount: 'n', by: 's', state: 's' }, st: ['state', ['Pending', 'Approved', 'Rejected', 'Withdrawn']] },
   grn: { id: /^GR-\d{1,9}$/, f: { po: 's', item: 's', supplier: 's', due: 'd', status: 's' }, st: ['status', ['Awaiting', 'Received']] },
@@ -234,6 +235,19 @@ async function api(req, res, p) {
     });
   }
   let r;
+  if (m === 'POST' && p === 'classify') {
+    need(u); limit('classify:' + u.id, 30);
+    return send(res, 200, { classification: await cls.classify(u, b.text) });
+  }
+  if (m === 'GET' && p === 'classifications') { need(u); return send(res, 200, { items: cls.list(u) }); }
+  if (m === 'GET' && (r = /^classifications\/(\d+)$/.exec(p))) { need(u); return send(res, 200, { classification: cls.get(u, r[1]) }); }
+  if (m === 'POST' && (r = /^classifications\/(\d+)\/(correct|reprocess)$/.exec(p))) {
+    need(u);
+    if (r[2] === 'correct') return send(res, 200, { classification: cls.correct(u, r[1], b) });
+    limit('classify:' + u.id, 30);
+    return send(res, 200, { classification: await cls.classify(u, b.text, Number(r[1])) });
+  }
+  if (m === 'GET' && p === 'system') { need(u); return send(res, 200, cls.system(u)); }
   if (m === 'PUT' && (r = /^data\/(\w+)$/.exec(p))) {
     need(u); const col = r[1], items = b.items;
     if (!Array.isArray(items) || items.length > 2000) fail(400, 'Send an "items" array.');
@@ -281,7 +295,8 @@ http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': TYPES[path.extname(p)], 'Cache-Control': 'no-cache' }); res.end(buf);
     });
   } catch (e) {
-    if (!(e instanceof HttpError)) console.error(e);
-    if (!res.headersSent) send(res, e.status || 500, { error: e instanceof HttpError ? e.message : 'Something went wrong on the server.' });
+    const known = e instanceof HttpError || e instanceof cls.InputError;
+    if (!known) console.error(e);
+    if (!res.headersSent) send(res, e.status || 500, { error: known ? e.message : 'Something went wrong on the server.' });
   }
-}).listen(PORT, () => console.log(`Atarate running at http://localhost:${PORT}  (email: ${mail.mode() === 'dev' ? 'DEV MODE, codes print here' : 'SMTP'})`));
+}).listen(PORT, () => console.log(`Atarate running at http://localhost:${PORT}  (email: ${mail.mode() === 'dev' ? 'DEV MODE, codes print here' : 'SMTP'}; Jev: ${process.env.TYPESAFE_API_KEY ? 'key set' : 'no API key, keyword rules'})`));

@@ -38,7 +38,7 @@ const NAV=[['',[['dashboard','Today','cal'],['board','Board','list']]],
  ['Yours',[['raised','Raised by us','file'],['quoted','Quoted','chat'],['quotes','Quote comparison','scale'],['starred','Starred','star']]],
  ['Money',[['approvals','Approvals','shield'],['orders','Orders','box'],['goods','Goods receipt','box'],['invoices','Invoices','file'],['exceptions','Exceptions','alert'],['commitments','Commitments','wallet'],['programmes','Programmes','folder'],['groups','Buying groups','layers']]],
  ['Market',[['supply','Supply','store'],['suppliers','Suppliers','user'],['route','Route it','route'],['chains','Chains','link'],['classes','Classes','chart']]]];
-const FOOT=[['record','Your record','pulse'],['how','How it works','book'],['settings','Settings','gear'],['gallery','Design gallery','pal']];
+const FOOT=[['system','System overview','layers'],['record','Your record','pulse'],['how','How it works','book'],['settings','Settings','gear'],['gallery','Design gallery','pal']];
 const TITLE={new:'New requirement',requirements:'Requirements'};NAV.concat([['',FOOT]]).forEach(g=>g[1].forEach(i=>TITLE[i[0]]=i[1]));
 const waiting=()=>D.waiting.filter(w=>!st.done.includes(w.id));
 const CNT={dashboard:()=>waiting().length,raised:()=>st.reqs.filter(r=>r.by==='You').length,approvals:()=>pending(),goods:()=>st.grn.filter(g=>g.status==='Awaiting').length,invoices:()=>D.inv.filter(i=>i.status!=='Paid').length,exceptions:()=>st.exc.filter(e=>e.status==='Open').length};
@@ -142,7 +142,6 @@ function gallery(){const p=st.pv,pages={dashboard,new:newReq,quotes};
 <div class="pv" data-style="${p.style}" data-mode="${st.mode}">${shell(pages[p.screen](),p.screen==='new'?'new':p.screen,true)}</div>`}
 
 function board(){return `<div class="hd"><h1>Board</h1></div><div class="board">${['Draft','Open','Quoting','Awarded'].map(c=>`<section class="card"><h3>${c} ${badge(String(st.reqs.filter(r=>r.status===c).length))}</h3>${st.reqs.filter(r=>r.status===c).map(r=>`<div class="it"><b>${esc(r.id)}</b> ${star(r)}<br>${esc(r.title)}<br><span class="sub">${money(r.budget)} · by ${esc(r.due)}</span></div>`).join('')||'<span class="sub">Nothing here</span>'}</section>`).join('')}</div>`}
-const routeIt=()=>`<div class="hd"><div><h1>Route it</h1><p class="sub">Paste a requirement. It is matched to a class and suggested suppliers (local keyword demo, no AI service).</p></div></div><div class="card form"><div class="fld"><label for="r-text">Requirement text</label><textarea id="r-text" rows="5" placeholder="Paste an email or message…"></textarea></div><button class="btn pri" data-act="route">Classify</button><div id="r-out" aria-live="polite" style="margin-top:14px"></div></div>`;
 const how=()=>`<div class="hd"><h1>How it works</h1></div><div class="card"><div class="steps"><div><b><span>1</span>Say what you need</b><p>Create or paste a requirement; Route it classifies it.</p></div><div><b><span>2</span>Suppliers quote</b><p>Compare price, lead time and terms side by side.</p></div><div><b><span>3</span>Approve, receive, pay</b><p>Approvals follow the chain; goods receipt then invoices close the loop.</p></div></div></div>`;
 const record=()=>`<div class="hd"><h1>Your record</h1></div><div class="kpis"><div class="kpi"><b>${st.reqs.filter(r=>r.by==='You').length}</b><span>Requirements raised</span></div><div class="kpi"><b>${st.stars.length}</b><span>Starred</span></div><div class="kpi"><b>${st.done.length}</b><span>Items cleared</span></div><div class="kpi"><b>${st.appr.filter(a=>a.state!=='Pending').length}</b><span>Decisions made</span></div></div><div class="card"><h3>Recent activity</h3><ul class="act">${D.activity.map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>${srv&&me?myData():''}`;
 function myData(){setTimeout(()=>api('me/data').then(r=>{const e=$('#mydata');if(!e)return;const u=r.user,dt=s=>esc(s.slice(0,16).replace('T',' '));
@@ -152,7 +151,8 @@ function myData(){setTimeout(()=>api('me/data').then(r=>{const e=$('#mydata');if
 <h3 style="margin-top:var(--gap)">Your actions</h3>${tbl([['at','When',x=>dt(x.at)],['action','Action'],['target','Record',x=>esc(x.target||'')]],r.actions)}`}).catch(e=>{const x=$('#mydata');if(x)x.innerHTML=`<span class="err">${esc(e.message)}</span>`}),0);
  return `<section class="card" id="mydata" style="margin-top:var(--gap)"><h3>Your data</h3><p class="sub">Loading…</p></section>`}
 const settings=()=>`<div class="hd"><h1>Settings</h1></div><div class="card form"><div class="fld"><label for="s-style">Design style</label><select id="s-style" data-act="style">${STYLES.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></div><div class="fld"><label>Mode</label><div class="tabs"><button class="tab" data-act="setm" data-v="light" aria-selected="${st.mode==='light'}">Light</button><button class="tab" data-act="setm" data-v="dark" aria-selected="${st.mode==='dark'}">Dark</button></div></div><button class="btn" data-act="reset">Reset demo data</button></div>`;
-const PAGES=Object.assign({dashboard,new:newReq,quotes,approvals,gallery,board,route:routeIt,how,record,settings},Object.fromEntries(Object.keys(LS).map(k=>[k,()=>list(k)])));
+const ui=window.AtaRoute({D,st,$,$$,esc,api,toast:(m,t)=>toast(m,t),ask:(...a)=>ask(...a),auth:w=>auth(w),srv:()=>srv,me:()=>me,signedOut:()=>{me=null}});
+const PAGES=Object.assign({dashboard,new:newReq,quotes,approvals,gallery,board,route:ui.page,system:ui.system,how,record,settings},Object.fromEntries(Object.keys(LS).map(k=>[k,()=>list(k)])));
 
 function go(){const r=location.hash.slice(2)||'dashboard',k=PAGES[r]?r:'dashboard';st.route=k;
  $('#app').innerHTML=shell('<div class="skel" style="width:40%"></div><div class="skel"></div><div class="skel" style="width:80%"></div>',k);apply();
@@ -181,7 +181,7 @@ ${f('code','Code','<input id="a-code" name="code" inputmode="numeric" autocomple
    :api(mode==='in'?'auth/login':'auth/register',{...v,consent:v.consent==='on'}).then(code);
   p.catch(x=>{er.textContent=x.message;btn.disabled=false})});
  d.addEventListener('close',()=>d.remove());view();d.showModal()}
-const signout=()=>api('auth/logout',{}).then(()=>{me=null;toast('Signed out');return load()}).then(go).catch(e=>toast(e.message,'bad'));
+const signout=()=>api('auth/logout',{}).then(()=>{me=null;ui.reset();toast('Signed out');return load()}).then(go).catch(e=>toast(e.message,'bad'));
 const setMode=m=>{st.mode=m;sv('mode',m);apply();if(st.route==='gallery'){const v=$('.pv');if(v)v.dataset.mode=m;$$('.gal .card').forEach(c=>c.dataset.mode=m)}};
 
 // In server mode, actions that change data ask for sign-in first (capture phase, before the handlers below run).
@@ -201,11 +201,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='grn'){const x=st.grn.find(r=>r.id===b.dataset.id);ask('Confirm receipt?',`Confirm ${esc(x.item)} was received in full?`,'Confirm',()=>{x.status='Received';sv('grn',st.grn);toast(x.id+' received');rerender()})}
  else if(a==='exc'){const x=st.exc.find(r=>r.id===b.dataset.id);ask('Resolve exception?',esc(x.title),'Resolve',()=>{x.status='Resolved';sv('exc',st.exc);toast(x.id+' resolved');rerender()})}
  else if(a==='answer')ask('Answer supplier question','<textarea id="ans" rows="4" style="width:100%" aria-label="Your answer"></textarea>','Send answer',()=>{st.done.push(b.dataset.id);sv('done',st.done);toast('Answer published');rerender()});
- else if(a==='route'){const t=($('#r-text').value||'').toLowerCase(),o=$('#r-out');if(t.trim().length<4){o.innerHTML='<span class="err">Paste at least a few words.</span>';return}
-  const sc=D.classes.map(c=>[c,c.kw.split(' ').filter(w=>t.includes(w)).length]).sort((x,y)=>y[1]-x[1])[0];
-  if(!sc[1]){o.innerHTML='<div class="empty"><strong>No class matched</strong><span>Add more detail, e.g. item names.</span></div>';return}
-  const sup=D.suppliers.filter(x=>x.cls===sc[0].name);o.innerHTML=`<p><b>Class:</b> ${esc(sc[0].name)}</p><p><b>Suggested suppliers:</b> ${sup.map(x=>esc(x.name)).join(', ')||'none yet'}</p><button class="btn pri" data-act="useit" data-v="${esc(t.slice(0,80))}">Create requirement</button>`}
- else if(a==='useit'){st.prefill=v;location.hash='#/new'}
+ else if(a.startsWith('cl-'))ui.act(a,b);
  else if(a==='login')auth();
  else if(a==='logout')signout();
  else if(a==='offer'){const q=D.quotes.find(x=>x.id===b.dataset.id),L={award:'Award',reject:'Reject',accept:'Accept',decline:'Decline'}[v];
@@ -235,7 +231,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('[data-act=newre
  const ks=Object.keys(er);ks.forEach(k=>{$('#e-'+k,f).textContent=er[k];$('#f-'+k,f).setAttribute('aria-invalid','true')});
  if(ks.length){toast('Please fix the highlighted fields.','bad');$('#f-'+ks[0],f).focus();return}
  const btn=$('[type=submit]',f);btn.disabled=true;btn.textContent='Submitting…';
- setTimeout(()=>{const n=Math.max(...st.reqs.map(r=>+r.id.slice(4)))+1;st.reqs=[{id:'REQ-'+n,title:v.title.trim(),dept:v.cat,budget:+v.budget,due:v.due,status:'Open'},...st.reqs];sv('reqs',st.reqs);toast('REQ-'+n+' submitted');
+ setTimeout(()=>{const n=Math.max(...st.reqs.map(r=>+r.id.slice(4)))+1;st.reqs=[{id:'REQ-'+n,title:v.title.trim(),dept:v.cat,budget:+v.budget,due:v.due,status:'Open',...(st.prefillCls&&!f.closest('.pv')?{cls:st.prefillCls}:{})},...st.reqs];st.prefillCls='';sv('reqs',st.reqs);toast('REQ-'+n+' submitted');
   if(f.closest('.pv')){rerender()}else location.hash='#/requirements'},450)});
 addEventListener('hashchange',go);
 
